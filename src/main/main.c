@@ -1646,6 +1646,7 @@ m64p_error main_run(void)
 
     force_alignment_pi_dma = ROM_SETTINGS.forcealignmentofpidma;
 
+
     if (count_per_op <= 0)
         count_per_op = ROM_SETTINGS.countperop;
 
@@ -1659,7 +1660,7 @@ m64p_error main_run(void)
     //During netplay, player 1 is the source of truth for these settings
     netplay_sync_settings(&count_per_op, &count_per_op_denom_pot, &disable_extra_mem, &si_dma_duration, &emumode, &no_compiled_jump);
 
-    rdram_size = (disable_extra_mem == 0) ? 0x800000 : 0x400000;
+    rdram_size = (disable_extra_mem == 0) ? RDRAM_8MB_SIZE : RDRAM_4MB_SIZE;
 
     cheat_add_hacks(&g_cheat_ctx, ROM_PARAMS.cheats);
 
