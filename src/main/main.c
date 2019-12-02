@@ -1590,6 +1590,7 @@ m64p_error main_run(void)
     uint32_t count_per_op_denom_pot;
     uint32_t emumode;
     uint32_t disable_extra_mem;
+    uint32_t force_alignment_pi_dma;
     int32_t si_dma_duration;
     int32_t no_compiled_jump;
     int32_t randomize_interrupt;
@@ -1642,6 +1643,8 @@ m64p_error main_run(void)
         disable_extra_mem = ROM_SETTINGS.disableextramem;
     else
         disable_extra_mem = ConfigGetParamInt(g_CoreConfig, "DisableExtraMem");
+
+    force_alignment_pi_dma = ROM_SETTINGS.forcealignmentofpidma;
 
     if (count_per_op <= 0)
         count_per_op = ROM_SETTINGS.countperop;
@@ -1911,6 +1914,7 @@ m64p_error main_run(void)
                 no_compiled_jump,
                 randomize_interrupt,
                 g_start_address,
+                force_alignment_pi_dma,
                 &g_dev.ai, &g_iaudio_out_backend_plugin_compat, ((float)ROM_SETTINGS.aidmamodifier / 100.0),
                 si_dma_duration,
                 rdram_size,
