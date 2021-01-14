@@ -100,7 +100,7 @@ void init_device(struct device* dev,
     void* jbds[PIF_CHANNELS_COUNT],
     const struct joybus_device_interface* ijbds[PIF_CHANNELS_COUNT],
     /* vi */
-    unsigned int vi_clock, unsigned int expected_refresh_rate,
+    unsigned int vi_clock, unsigned int expected_refresh_rate, int count_per_scanline_override,
     /* cart */
     void* af_rtc_clock, const struct clock_backend_interface* iaf_rtc_clock,
     size_t rom_size,
@@ -196,7 +196,7 @@ void init_device(struct device* dev,
             &dev->mi, &dev->ri, &dev->dp, forceAlignmentOfPiDma);
     init_ri(&dev->ri, &dev->rdram);
     init_si(&dev->si, si_dma_duration, &dev->mi, &dev->pif, &dev->ri);
-    init_vi(&dev->vi, vi_clock, expected_refresh_rate, &dev->mi, &dev->dp);
+    init_vi(&dev->vi, vi_clock, expected_refresh_rate, count_per_scanline_override, &dev->mi, &dev->dp);
 
     /*
      * use CART unless DD is plugged and the plugged CART is not a combo media (cart+disk),
