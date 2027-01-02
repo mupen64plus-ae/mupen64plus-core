@@ -866,12 +866,11 @@ void cached_interp_recompile_block(struct r4300_core* r4300, const uint32_t* iw,
         if (i >= (length-1)
         && (block->start == UINT32_C(0xa4000000) || block_not_in_tlb)) { finished = 2; }
         if (opcode == R4300_OP_ERET || finished == 1) { finished = 2; }
-        if (/*i >= length && */
+        if (finished == 0 &&
                 (opcode == R4300_OP_J ||
                  opcode == R4300_OP_J_OUT ||
                  opcode == R4300_OP_JR ||
-                 opcode == R4300_OP_JR_OUT) &&
-                !(i >= (length-1) && block_not_in_tlb)) {
+                 opcode == R4300_OP_JR_OUT)) {
             finished = 1;
         }
     }
@@ -882,12 +881,12 @@ void cached_interp_recompile_block(struct r4300_core* r4300, const uint32_t* iw,
         inst->addr = block->start + i*4;
         inst->ops = cached_interp_FIN_BLOCK;
         ++i;
-        if (i <= length2) // useful when last opcode is a jump
+        if (i <= length2 + 2) // useful when last opcode is a jump
         {
             inst = block->block + i;
             inst->addr = block->start + i*4;
             inst->ops = cached_interp_FIN_BLOCK;
-            i++;
+            ++i;
         }
     }
 

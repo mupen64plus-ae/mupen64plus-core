@@ -648,6 +648,8 @@ void dynarec_recompile_block(struct r4300_core* r4300, const uint32_t* iw, struc
     r4300->recomp.pfProfile = osal_file_open("instructionaddrs.dat", "ab");
 #endif
 
+    r4300->recomp.delay_slot_compiled = 0;
+
     for (i = (func & 0xFFF) / 4, finished = 0; finished != 2; ++i)
     {
         r4300->recomp.SRC = iw + i;
@@ -694,12 +696,11 @@ void dynarec_recompile_block(struct r4300_core* r4300, const uint32_t* iw, struc
         if (i >= (length-1)
         && (block->start == UINT32_C(0xa4000000) || block_not_in_tlb)) { finished = 2; }
         if (opcode == R4300_OP_ERET || finished == 1) { finished = 2; }
-        if (/*i >= length && */
+        if (finished == 0 &&
                 (opcode == R4300_OP_J ||
                  opcode == R4300_OP_J_OUT ||
                  opcode == R4300_OP_JR ||
-                 opcode == R4300_OP_JR_OUT) &&
-                !(i >= (length-1) && block_not_in_tlb)) {
+                 opcode == R4300_OP_JR_OUT)) {
             finished = 1;
         }
     }
@@ -727,7 +728,7 @@ void dynarec_recompile_block(struct r4300_core* r4300, const uint32_t* iw, struc
         r4300->recomp.dst->ops = dynarec_fin_block;
         genfin_block(r4300);
         ++i;
-        if (i <= length2) // useful when last opcode is a jump
+        if (i <= length2 + 2) // useful when last opcode is a jump
         {
             r4300->recomp.dst = block->block + i;
             r4300->recomp.dst->addr = block->start + i*4;
